@@ -840,6 +840,9 @@ class ChartsDataProvider implements DataProvider<ChartsProps, ChartsData, Cancel
         // correcting sending parameters as an empty array
         if (requestOptions?.data?.params) {
             const dataParams = requestOptions.data.params;
+            if (DL.PROJECT_SESSION) {
+                delete dataParams.__bi;
+            }
 
             Object.entries(dataParams).forEach(([paramKey, paramValue]) => {
                 dataParams[paramKey] =

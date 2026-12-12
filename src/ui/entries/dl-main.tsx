@@ -1,3 +1,4 @@
+import '../libs/project-session/bootstrap';
 import 'i18n';
 import {MobileProvider, ThemeProvider, ToasterComponent, ToasterProvider} from '@gravity-ui/uikit';
 import {toaster} from '@gravity-ui/uikit/toaster-singleton';

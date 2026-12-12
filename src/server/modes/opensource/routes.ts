@@ -29,7 +29,7 @@ export function getRoutes({
     afterAuth: AppMiddleware[];
 }) {
     let routes: Record<string, ExtendedAppRouteDescription> = {
-        ...getSsoRoutes(),
+        ...(ctx.config.isProjectMode ? {} : getSsoRoutes()),
         ping: {
             beforeAuth: [],
             afterAuth: [],
@@ -46,7 +46,7 @@ export function getRoutes({
         };
     }
 
-    if (ctx.config.isAuthEnabled) {
+    if (ctx.config.isAuthEnabled && !ctx.config.isProjectMode) {
         routes = {...routes, ...getAuthRoutes({routeParams: {beforeAuth, afterAuth}})};
     }
 
@@ -56,6 +56,16 @@ export function getRoutes({
 
     if (isFullMode || isChartsMode) {
         routes = {...routes, ...getChartsRoutes({chartsEngine, beforeAuth, afterAuth})};
+    }
+
+    if (ctx.config.isProjectMode) {
+        // Exclude every auth-disabled controller including public/anonymous charts, signed
+        // embeds, and internal transfers. Health checks never read project objects.
+        for (const [name, route] of Object.entries(routes)) {
+            if (name !== 'ping' && route.authPolicy === AuthPolicy.disabled) {
+                delete routes[name];
+            }
+        }
     }
 
     return routes;
@@ -99,6 +109,7 @@ function getApiRoutes({
 }
 
 function getDataLensRoutes({
+    ctx,
     beforeAuth,
     afterAuth,
 }: {
@@ -115,7 +126,7 @@ function getDataLensRoutes({
                     authArgs: getAuthArgs(req, res),
                 }),
             }),
-            getTenantSettingsMiddleware(),
+            ...(ctx.config.isProjectMode ? [] : [getTenantSettingsMiddleware()]),
         ],
         ui: true,
     };

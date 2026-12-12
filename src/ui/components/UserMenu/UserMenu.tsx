@@ -19,7 +19,7 @@ const i18nAsideHeader = I18n.keyset('component.aside-header.view');
 export function UserMenu({onClose}: {onClose: () => void}) {
     const user = DL.USER;
 
-    let subInfo = user.email;
+    let subInfo = DL.PROJECT_SESSION?.id || user.email;
     if (!subInfo && user.displayName !== user.login) {
         subInfo = user.login;
     }
@@ -48,7 +48,12 @@ export function UserMenu({onClose}: {onClose: () => void}) {
                     </div>
                 </div>
                 <div className={b('entry-actions')}>
-                    {DL.AUTH_ENABLED && (
+                    {DL.PROJECT_SESSION && (
+                        <Button view="flat" href="/_bi/projects">
+                            {DL.USER_LANG === 'ru' ? 'Проекты' : 'Projects'}
+                        </Button>
+                    )}
+                    {DL.AUTH_ENABLED && !DL.PROJECT_SESSION && (
                         <Link to="/profile">
                             <Button
                                 view="flat"
@@ -63,7 +68,13 @@ export function UserMenu({onClose}: {onClose: () => void}) {
                     <Button
                         className={b('entry-button')}
                         title={i18n('label_logout')}
-                        href={DL.AUTH_ENABLED ? '/auth/logout' : '/logout'}
+                        href={
+                            DL.PROJECT_SESSION
+                                ? '/_bi/logout'
+                                : DL.AUTH_ENABLED
+                                  ? '/auth/logout'
+                                  : '/logout'
+                        }
                         view="flat"
                     >
                         <Icon data={ArrowRightFromSquare} size={18} />

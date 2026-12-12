@@ -24,14 +24,26 @@ export const UserPanel = () => {
                     <span className={b('user-name')} title={user.displayName}>
                         {user.displayName}
                     </span>
-                    <span className={b('user-description')} title={user.email}>
-                        {user.email}
+                    <span
+                        className={b('user-description')}
+                        title={DL.PROJECT_SESSION?.id || user.email}
+                    >
+                        {DL.PROJECT_SESSION?.id || user.email}
                     </span>
                 </div>
             </div>
             <Divider orientation="horizontal" />
             <Menu>
-                <Menu.Item key="logout" href="/auth/logout" className={b('menu-item')}>
+                {DL.PROJECT_SESSION && (
+                    <Menu.Item key="projects" href="/_bi/projects">
+                        {DL.USER_LANG === 'ru' ? 'Проекты' : 'Projects'}
+                    </Menu.Item>
+                )}
+                <Menu.Item
+                    key="logout"
+                    href={DL.PROJECT_SESSION ? '/_bi/logout' : '/auth/logout'}
+                    className={b('menu-item')}
+                >
                     <Icon data={ArrowRightFromSquare} size={20} className={b('menu-icon')} />
                     {i18n('label_logout')}
                 </Menu.Item>

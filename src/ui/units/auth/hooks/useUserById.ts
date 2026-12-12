@@ -21,7 +21,7 @@ export function useUserById(loginOrId: string): User {
     const usersByIds = useSelector(selectUsersByIds);
 
     const user: User = React.useMemo(() => {
-        if (!isUserId(loginOrId)) {
+        if (DL.PROJECT_SESSION || !isUserId(loginOrId)) {
             return {
                 status: 'skip-resolve',
                 login: loginOrId,

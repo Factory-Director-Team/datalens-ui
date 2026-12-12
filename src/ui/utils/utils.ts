@@ -236,7 +236,10 @@ export default class Utils {
         const searchParams = new URLSearchParams(search);
         const params: StringParams = {};
         for (const [key, value] of searchParams.entries()) {
-            if (!Object.values(URL_OPTIONS).includes(key)) {
+            if (
+                !(DL.PROJECT_SESSION && key === '__bi') &&
+                !Object.values(URL_OPTIONS).includes(key)
+            ) {
                 const existed = params[key];
                 if (existed) {
                     if (Array.isArray(existed)) {

@@ -18,6 +18,10 @@ export function getConnectorIconsMiddleware({
         res: Response,
         next: NextFunction,
     ) {
+        if (res.locals.projectSession?.mode === 'embed') {
+            next();
+            return;
+        }
         let icons: ConnectorIconData[] = [];
 
         try {

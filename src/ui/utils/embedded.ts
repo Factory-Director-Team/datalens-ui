@@ -12,7 +12,7 @@ export const isEmbeddedMode = () => {
     const urlParams = new URLSearchParams(window.location.search);
     const isEmbeddedPreview = urlParams.get(URL_OPTIONS.EMBEDDED) === '1';
     const isEmbedded = urlParams.get('mode') === EMBEDDED_MODE.EMBEDDED;
-    return (isIframe() && !DL.SSO) || isEmbedded || isEmbeddedPreview;
+    return DL.PROJECT_EMBED || (isIframe() && !DL.SSO) || isEmbedded || isEmbeddedPreview;
 };
 
 export const isTvMode = () => {
@@ -46,3 +46,6 @@ export const isPublicMode = () => DL.PUBLIC;
 // each. The older ?mode=embedded view (isEmbeddedMode) is chromeless too but keeps a real session, so it
 // is deliberately NOT included here.
 export const isAnonymousMode = () => isPublicMode() || isEmbeddedEntry();
+
+// A private project iframe uses authenticated APIs with the same read-only layout.
+export const isReadOnlyView = () => DL.PROJECT_EMBED || isAnonymousMode();

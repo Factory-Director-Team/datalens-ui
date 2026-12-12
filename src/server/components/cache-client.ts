@@ -34,7 +34,7 @@ export class CacheClient {
     constructor({config}: {config: AppConfig}) {
         this._debug = config.appInstallation === 'development';
 
-        if (config.redis && config.redis.password) {
+        if (!config.isProjectMode && config.redis && config.redis.password) {
             this.client = new Redis(config.redis);
         }
     }

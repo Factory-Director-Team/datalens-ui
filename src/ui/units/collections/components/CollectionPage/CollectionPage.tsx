@@ -237,9 +237,8 @@ export const CollectionPage = (props: RouteComponentProps) => {
             ? Boolean(collection.permissions?.createWorkbook)
             : Boolean(rootCollectionPermissions?.createWorkbookInRoot);
 
-    const showCreateWorkbookButton = DL.IS_MOBILE
-        ? false
-        : hasPermissionToCreate || isRootCollection;
+    const showCreateWorkbookButton =
+        DL.IS_MOBILE || DL.PROJECT_VIEWER ? false : hasPermissionToCreate || isRootCollection;
 
     const isFiltersHidden = DL.IS_MOBILE && isEnabledFeature(Feature.HideMultitenant);
 

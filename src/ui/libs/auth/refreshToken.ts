@@ -12,7 +12,8 @@ let refreshPromise: Promise<unknown> | undefined;
 // the *installation* — it says auth exists, not that this page is authenticated — so on an anonymous
 // page (see isAnonymousMode) it is the wrong condition: with no session cookie the missing expiry reads
 // as "expired", so every request fires a refresh that can only ever answer 401.
-export const isAuthTokenRefreshEnabled = () => DL.AUTH_ENABLED && !isAnonymousMode();
+export const isAuthTokenRefreshEnabled = () =>
+    DL.AUTH_ENABLED && !DL.PROJECT_SESSION && !isAnonymousMode();
 
 const getRefreshPromise = () => {
     const sdk = registry.libs.schematicSdk.get() as DatalensSdk<TypedSchema>;

@@ -24,6 +24,13 @@ nodekit.config.endpoints = getAppEndpointsConfig(
     appEnv as AppEnvironment.Production | AppEnvironment.Development,
 );
 
+if (
+    nodekit.config.isProjectMode &&
+    (!nodekit.config.isAuthEnabled || !nodekit.config.authTokenPublicKey)
+) {
+    throw new Error('Project mode requires AUTH_ENABLED=true and AUTH_TOKEN_PUBLIC_KEY');
+}
+
 if (nodekit.config.isAuthEnabled) {
     nodekit.config.appAuthHandler = appAuth;
 }
