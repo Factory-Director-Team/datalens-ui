@@ -51,6 +51,17 @@ describe('isAuthTokenRefreshEnabled', () => {
         expect(loadRefreshToken().isAuthTokenRefreshEnabled()).toBe(false);
     });
 
+    it('does not refresh native credentials in gateway-managed sessions', async () => {
+        setGlobals({
+            isAuthEnabled: true,
+            projectSession: {id: 'hr', context: 'a'.repeat(32), mode: 'direct'},
+        });
+        const auth = loadRefreshToken();
+        expect(auth.isAuthTokenRefreshEnabled()).toBe(false);
+        await auth.refreshAuthToken();
+        expect(mockRefreshTokens).not.toHaveBeenCalled();
+    });
+
     it('should be enabled on an ordinary page of an installation with auth', () => {
         setGlobals({isAuthEnabled: true});
 

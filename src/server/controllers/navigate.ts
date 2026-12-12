@@ -32,7 +32,10 @@ export const navigateController = async (req: Request, res: Response) => {
 
         const {getAuthArgsUSPrivate} = registry.common.auth.getAll();
 
-        const {responseData: entryMeta} = await gatewayApi.usPrivate._getEntryMeta({
+        const readMeta = req.ctx.config.isProjectMode
+            ? gatewayApi.us.getEntryMeta
+            : gatewayApi.usPrivate._getEntryMeta;
+        const {responseData: entryMeta} = await readMeta({
             ctx: req.ctx,
             headers: {
                 ...req.headers,
@@ -40,7 +43,9 @@ export const navigateController = async (req: Request, res: Response) => {
                 ...(req.ctx.config.isAuthEnabled ? {...Utils.pickAuthHeaders(req)} : {}),
             },
             requestId: req.id,
-            authArgs: getAuthArgsUSPrivate(req, res),
+            authArgs: req.ctx.config.isProjectMode
+                ? {accessToken: req.ctx.get('user')?.accessToken}
+                : getAuthArgsUSPrivate(req, res),
             args: {entryId: possibleEntryId},
         });
 

@@ -2220,7 +2220,7 @@ export function setDefaults(args: SetDefaultsArgs) {
                 }),
             );
         } else {
-            if (localConfigParam) {
+            if (localConfigParam && !window.DL.projectSession) {
                 try {
                     const config = JSON.parse(String(localStorage.getItem(URL_QUERY.LOCAL_CONFIG)));
                     localStorage.removeItem(URL_QUERY.LOCAL_CONFIG);

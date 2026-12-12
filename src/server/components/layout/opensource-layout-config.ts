@@ -7,7 +7,7 @@ import type {
     DLUser,
     TenantSettings,
 } from '../../../shared';
-import {FALLBACK_LANGUAGES, Language, USER_SETTINGS_KEY} from '../../../shared';
+import {FALLBACK_LANGUAGES, Feature, Language, USER_SETTINGS_KEY} from '../../../shared';
 import type {AppLayoutSettings, GetLayoutConfig} from '../../types/app-layout';
 import {addTranslationsScript} from '../../utils/language';
 import {getSsoService} from '../sso';
@@ -45,7 +45,7 @@ export const getOpensourceLayoutConfig: GetLayoutConfig = async (args) => {
     }
 
     const isAuthEnabled = req.ctx.config.isAuthEnabled;
-    const sso = getSsoService();
+    const sso = !config.isProjectMode && getSsoService();
 
     // TODO: check and remove optional props;
     let user: DLUser = {lang} as DLUser;
@@ -80,13 +80,20 @@ export const getOpensourceLayoutConfig: GetLayoutConfig = async (args) => {
         installationType: config.appInstallation as AppInstallation,
         serviceName: config.serviceName,
         endpoints: config.endpoints.ui,
-        features: config.features,
+        features: config.isProjectMode
+            ? {...config.features, [Feature.EnableEmbedsInDialogShare]: false}
+            : config.features,
         meta: req.ctx.getMetadata(),
         chartkitSettings: config.chartkitSettings,
         defaultColorPaletteId: config.defaultColorPaletteId,
         allowLanguages,
         headersMap: req.ctx.config.headersMap,
         isAuthEnabled,
+        ...(config.isProjectMode && {
+            projectSession: res.locals.projectSession,
+            publicScope: res.locals.publicScope,
+            authManageLocalUsersDisabled: true,
+        }),
         sso: Boolean(sso && settingsId !== 'public' && settingsId !== 'embed'),
         ymapApiKey: config.chartkitSettings?.yandexMap?.token,
         connectorIcons: res.locals.connectorIcons,

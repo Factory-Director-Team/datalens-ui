@@ -38,7 +38,10 @@ export default function initApp(nodekit: NodeKit) {
 
     registry.setupXlsxConverter(xlsxConverter);
 
-    if (isEnabledServerFeature(nodekit.ctx, Feature.UsDynamicMasterToken)) {
+    if (
+        !nodekit.config.isProjectMode &&
+        isEnabledServerFeature(nodekit.ctx, Feature.UsDynamicMasterToken)
+    ) {
         beforeAuth.push(createAuthArgsMiddleware(nodekit.config));
     }
 

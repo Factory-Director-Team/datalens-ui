@@ -23,6 +23,8 @@ import qlChartTemplate from '../shared/ql-chart-template';
 
 const sensitiveHeaders = [
     'authorization',
+    'x-dl-project-token',
+    'x-dl-project-context',
     'cookie',
     'set-cookie',
     'password',
@@ -214,6 +216,7 @@ export default {
     appSensitiveHeaders: sensitiveHeaders,
 
     // auth
+    isProjectMode: process.env.MULTITENANCY_ENABLED === 'true',
     isAuthEnabled: isTrueArg(process.env.AUTH_ENABLED),
     authTokenPublicKey: getEnvCert(process.env.AUTH_TOKEN_PUBLIC_KEY),
     authTokenPrivateKey: getEnvCert(process.env.AUTH_TOKEN_PRIVATE_KEY),

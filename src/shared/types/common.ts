@@ -253,6 +253,7 @@ export type DLGlobalData = {
     releaseVersion?: string;
     docsUrl?: string;
     isAuthEnabled?: boolean;
+    projectSession?: {id: string; context: string; mode: 'direct' | 'embed'};
     sso?: boolean;
     authManageLocalUsersDisabled?: boolean;
     authSignupDisabled?: boolean;

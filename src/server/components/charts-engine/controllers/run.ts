@@ -11,6 +11,7 @@ import type {ResolvedConfig} from '../components/storage/types';
 import {getDuration} from '../components/utils';
 import type {RunnerLocals} from '../runners';
 
+import {publishedControl} from './project-control';
 import {resolveChartConfig} from './utils';
 
 type RunControllerExtraSettings = {
@@ -35,6 +36,16 @@ export const runController = (
         req.socket.setTimeout(0);
 
         const hrStart = process.hrtime();
+
+        const projectEntryId = res.locals.projectEntryId;
+        if (projectEntryId && req.body.controlData) {
+            const config = await publishedControl(req, projectEntryId);
+            if (!config) {
+                res.sendStatus(403);
+                return;
+            }
+            req.body.config = config;
+        }
 
         const {id, workbookId, expectedType = null, config: chartConfig, publicDashId} = req.body;
 
@@ -119,7 +130,7 @@ export const runController = (
                 return;
             }
 
-            if (req.body.config) {
+            if (req.body.config && !projectEntryId) {
                 if (!ctx.config.allowBodyConfig && !runnerFound.safeConfig) {
                     ctx.log('UNSAFE_CONFIG_OVERRIDE');
                     res.status(400).send({
@@ -152,7 +163,7 @@ export const runController = (
                 }
             }
 
-            if (req.body.config) {
+            if (req.body.config && !projectEntryId) {
                 res.locals.editMode = true;
             }
 
@@ -182,6 +193,7 @@ export const runController = (
                     },
                 },
                 configResolving,
+                ...(projectEntryId && {forbiddenFields: ['_confStorageConfig', 'timings', 'key']}),
                 workbookId,
             });
 

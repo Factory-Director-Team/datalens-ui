@@ -3,6 +3,7 @@ import {NAVIGATION_ROUTE} from 'shared';
 import {EntryScope, getEntryNameByKey, makeSlugName} from '../../../shared';
 import {DL} from '../../constants/common';
 import {registry} from '../../registry';
+import {projectLink} from '../project-session';
 
 const formUrl = (url) => {
     return new URL(url, window.location.origin).toString();
@@ -28,14 +29,14 @@ const navigateHelper = {
     },
     open(entry) {
         const url = this.redirectUrlSwitcher(entry);
-        window.location.assign(url);
+        window.location.assign(projectLink(url));
     },
     openNavigation() {
-        window.location.assign(formUrl(DL.NAVIGATION_ENDPOINT));
+        window.location.assign(projectLink(formUrl(DL.NAVIGATION_ENDPOINT)));
     },
     openPlace(entry) {
         const url = this.redirectToPlace(entry);
-        window.location.assign(url);
+        window.location.assign(projectLink(url));
     },
     redirectToPlace({scope}) {
         const endpoints = DL.ENDPOINTS;

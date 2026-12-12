@@ -618,7 +618,7 @@ export class DataFetcher {
 
         // https://www.w3.org/Protocols/rfc2616/rfc2616-sec5.html#sec5.1.1
         const sourceMethod = (source.method && source.method.toUpperCase()) || 'GET';
-        const customHeaders = source.headers || {};
+        const customHeaders = ctx.config.isProjectMode ? {} : source.headers || {};
 
         if (!ALLOWED_HTTP_METHODS.includes(sourceMethod)) {
             const message = `This HTTP method is not allowed: ${sourceMethod}`;
@@ -742,7 +742,9 @@ export class DataFetcher {
             }
         }
 
-        const useCaching = Boolean(sourceConfig.useCaching && sourceCache);
+        const useCaching = Boolean(
+            !ctx.config.isProjectMode && sourceConfig.useCaching && sourceCache,
+        );
 
         const croppedTargetUri = targetUri.replace('/_' + sourceType, '');
 
@@ -882,7 +884,9 @@ export class DataFetcher {
             spStatFormat: sourceStatFormat,
         };
 
-        if (sourceConfig.maxRedirects) {
+        if (ctx.config.isProjectMode) {
+            requestOptions.maxRedirects = 0;
+        } else if (sourceConfig.maxRedirects) {
             requestOptions.maxRedirects = sourceConfig.maxRedirects;
         }
 

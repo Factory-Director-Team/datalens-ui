@@ -165,16 +165,20 @@ export const AsideHeaderAdapter = ({
                 },
             },
             ...(customMenuItems || []),
-            {
-                id: 'settings',
-                title: i18n('switch_service-settings'),
-                icon: Sliders,
-                iconSize: ITEMS_NAVIGATION_DEFAULT_SIZE,
-                current: pathname.includes(SERVICE_SETTINGS_PATH),
-                itemWrapper: (params, makeItem) => {
-                    return getLinkWrapper(makeItem(params), SERVICE_SETTINGS_PATH);
-                },
-            },
+            ...(DL.PROJECT_SESSION
+                ? []
+                : ([
+                      {
+                          id: 'settings',
+                          title: i18n('switch_service-settings'),
+                          icon: Sliders,
+                          iconSize: ITEMS_NAVIGATION_DEFAULT_SIZE,
+                          current: pathname.includes(SERVICE_SETTINGS_PATH),
+                          itemWrapper: (params, makeItem) => {
+                              return getLinkWrapper(makeItem(params), SERVICE_SETTINGS_PATH);
+                          },
+                      },
+                  ] as MenuItem[])),
         ],
         [pathname, customMenuItems],
     );

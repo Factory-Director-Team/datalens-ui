@@ -55,6 +55,14 @@ const DatalensPageView = () => {
 
     const isLanding = useSelector(selectIsLanding);
 
+    if (DL.PROJECT_EMBED) {
+        return (
+            <React.Suspense fallback={<FallbackPage />}>
+                <Route exact path="/:id" component={PublicPage} />
+            </React.Suspense>
+        );
+    }
+
     if (isLanding) {
         return (
             <React.Suspense fallback={<FallbackPage />}>
@@ -74,7 +82,9 @@ const DatalensPageView = () => {
     return (
         <React.Suspense fallback={<FallbackPage />}>
             <Switch>
-                {DL.AUTH_ENABLED && <Route path="/auth" component={AuthPage} />}
+                {DL.AUTH_ENABLED && !DL.PROJECT_SESSION && (
+                    <Route path="/auth" component={AuthPage} />
+                )}
 
                 <Route
                     path={['/workbooks/:workbookId/datasets/new', '/datasets/:id']}
@@ -100,9 +110,11 @@ const DatalensPageView = () => {
                     component={ConnectionsPage}
                 />
 
-                {DL.AUTH_ENABLED && <Route path="/profile" component={UserProfile} />}
+                {DL.AUTH_ENABLED && !DL.PROJECT_SESSION && (
+                    <Route path="/profile" component={UserProfile} />
+                )}
 
-                <Route path="/settings" component={ServiceSettings} />
+                {!DL.PROJECT_SESSION && <Route path="/settings" component={ServiceSettings} />}
 
                 <Route path={['/collections']} component={CollectionsNavigtaionPage} />
 

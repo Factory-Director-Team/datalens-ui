@@ -9,7 +9,7 @@ import {closeDialog as closeDialogConfirm, openDialogConfirm} from 'store/action
 import type {DatalensGlobalState} from 'ui';
 import {MarkdownProvider, URL_QUERY} from 'ui';
 import type {ConnectionsReduxDispatch} from 'ui/units/connections/store';
-import {isAnonymousMode, isEmbeddedEntry, isPublicMode} from 'ui/utils/embedded';
+import {isEmbeddedEntry, isPublicMode, isReadOnlyView} from 'ui/utils/embedded';
 import type {ManualError} from 'ui/utils/errors/manual';
 import {isEnabledFeature} from 'ui/utils/isEnabledFeature';
 import {getLoginOrIdFromLockedError, isEntryIsLockedError} from 'utils/errors/errorByCode';
@@ -266,8 +266,8 @@ export const load = ({
                 throw new Error(NOT_FOUND_ERROR_TEXT);
             }
 
-            const hash = searchParams.get('state');
-            const revId = searchParams.get(URL_QUERY.REV_ID);
+            const hash = DL.PROJECT_EMBED ? null : searchParams.get('state');
+            const revId = DL.PROJECT_EMBED ? null : searchParams.get(URL_QUERY.REV_ID);
             const readDashParams: Omit<GetEntryArgs, 'entryId'> = {
                 includePermissionsInfo: true,
                 includeLinks: true,
@@ -356,7 +356,7 @@ export const load = ({
 
             // The anonymous read serves a reduced entry (the Embed one carries no key, permissions,
             // revision or annotation) — resolve what the page reports for those before anything reads them.
-            const entryStateFields = getEntryStateFields({entry, isAnonymous: isAnonymousMode()});
+            const entryStateFields = getEntryStateFields({entry, isAnonymous: isReadOnlyView()});
 
             const isEmptyDash = data.tabs.length === 1 && !data.tabs[0].items.length;
             const {permissions} = entryStateFields;

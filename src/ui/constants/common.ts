@@ -181,6 +181,15 @@ export const DL = {
     get AUTH_ENABLED() {
         return window.DL.isAuthEnabled === true;
     },
+    get PROJECT_SESSION() {
+        return window.DL.projectSession;
+    },
+    get PROJECT_VIEWER() {
+        return Boolean(this.PROJECT_SESSION && this.USER.roles?.includes(UserRole.Viewer));
+    },
+    get PROJECT_EMBED() {
+        return window.DL.projectSession?.mode === 'embed';
+    },
     get SSO() {
         return window.DL.sso;
     },
@@ -325,7 +334,9 @@ export enum Scope {
 
 export const ALL_SCOPES: string[] = Object.values(Scope);
 
-export const COPIED_WIDGET_STORAGE_KEY = 'dashCopiedItem';
+export const COPIED_WIDGET_STORAGE_KEY = window.DL?.projectSession
+    ? 'dashCopiedItem:' + window.DL.projectSession.context
+    : 'dashCopiedItem';
 
 export const RUBLE = '₽';
 

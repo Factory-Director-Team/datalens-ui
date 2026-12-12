@@ -25,7 +25,7 @@ import {closeDialog, openWarningDialog} from 'ui/store/actions/dialog';
 import {showToast} from 'ui/store/actions/toaster';
 import {addWorkbookInfo, resetWorkbookPermissions} from 'ui/units/workbooks/store/actions';
 import Utils, {formDocsEndpointDL} from 'ui/utils';
-import {isAnonymousMode} from 'ui/utils/embedded';
+import {isReadOnlyView} from 'ui/utils/embedded';
 import {isEnabledFeature} from 'ui/utils/isEnabledFeature';
 
 import {
@@ -114,7 +114,11 @@ class DashComponent extends React.PureComponent<DashProps, DashState> {
 
         // Anonymous public or embedded viewers have no session to keep alive — skip the passport
         // auth-update poll.
-        if (isEnabledFeature(Feature.AuthUpdateWithTimeout) && !isAnonymousMode()) {
+        if (
+            isEnabledFeature(Feature.AuthUpdateWithTimeout) &&
+            !DL.PROJECT_SESSION &&
+            !isReadOnlyView()
+        ) {
             this.setAuthUpdateTimeout();
         }
 
@@ -284,7 +288,7 @@ class DashComponent extends React.PureComponent<DashProps, DashState> {
                     />
                     <AccessRightsUrlOpen history={history} />
                     {/* Anonymous public or embedded viewers get no edit toolbar — chromeless render. */}
-                    {!isAnonymousMode() && (
+                    {!isReadOnlyView() && (
                         <Header
                             entryDialoguesRef={this.entryDialoguesRef}
                             settingsDrawerApiRef={this.settingsDrawerApiRef}
@@ -301,8 +305,8 @@ class DashComponent extends React.PureComponent<DashProps, DashState> {
                         onPasteItem={this.onPasteItem}
                         globalParams={getUrlGlobalParams(location.search, dashGlobalDefaultParams)}
                         dashkitSettings={this.getDashkitSettings(settings)}
-                        onlyView={DL.IS_MOBILE || isAnonymousMode()}
-                        isPublicMode={isAnonymousMode()}
+                        onlyView={DL.IS_MOBILE || isReadOnlyView()}
+                        isPublicMode={isReadOnlyView()}
                     />
                     <Dialogs settingsDrawerApiRef={this.settingsDrawerApiRef} />
                 </DashHotkeys>

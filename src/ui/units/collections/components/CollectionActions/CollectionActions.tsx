@@ -13,6 +13,7 @@ import {I18n} from 'i18n';
 import {useSelector} from 'react-redux';
 import {useHistory} from 'react-router-dom';
 import {DropdownAction} from 'ui/components/DropdownAction/DropdownAction';
+import {DL} from 'ui/constants/common';
 import {isEnabledFeature} from 'ui/utils/isEnabledFeature';
 
 import {CollectionActionsQa, Feature} from '../../../../../shared';
@@ -51,6 +52,9 @@ export const CollectionActions = React.memo<Props>(
     }) => {
         const collection = useSelector(selectCollection);
         const history = useHistory();
+        if (DL.PROJECT_VIEWER) {
+            return null;
+        }
         const {CustomActionPanelCollectionActions} = registry.collections.components.getAll();
 
         const showCreateCollection = collection ? collection.permissions?.createCollection : true;
